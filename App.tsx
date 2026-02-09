@@ -1,20 +1,32 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { NavigationContainer } from "@react-navigation/native";
+import RootNavigator from "./navigation/RootNavigator";
+import { AuthProvider } from "./context/AuthContext";
+import { ThemeProvider } from "./theme/ThemeContext";
+import { LanguageProvider, useLanguage } from "./context/LanguageContext";
+import { LanguageSelectScreen } from "./screens/LanguageSelectScreen";
 
-export default function App() {
+function AppContent() {
+  const { language, isReady } = useLanguage();
+  if (!isReady) return null;
+  if (!language) return <LanguageSelectScreen />;
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <NavigationContainer>
+      <RootNavigator />
+    </NavigationContainer>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+export default function App() {
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <LanguageProvider>
+        <ThemeProvider>
+          <AuthProvider>
+            <AppContent />
+          </AuthProvider>
+        </ThemeProvider>
+      </LanguageProvider>
+    </GestureHandlerRootView>
+  );
+}
